@@ -3,6 +3,7 @@ package storage
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/m-lejwoda/batna-lublin/internal/db"
 	"github.com/m-lejwoda/batna-lublin/internal/dto"
@@ -108,4 +109,106 @@ func (i InvestmentStorage) CreateFlat(ctx context.Context, createFlat dto.Create
 	var flat dto.FlatResponse
 	row.Scan(&flat.ID, &flat.CustomID, &flat.Name, &flat.FloorArea, &flat.Layout, &flat.Floor, &flat.FlatNumber, &flat.BuildingNumber, &flat.RoomsNumber, &flat.Balcony, &flat.InvestmentID)
 	return flat, nil
+}
+func (i InvestmentStorage) GetAllFlatStatuses(ctx context.Context, investmentID int32) ([]dto.FlatResponse, error) {
+	query := `
+		SELECT
+			f.id, f.custom_id, f.name, f.floor_area, f.layout,
+			f.floor, f.flat_number, f.building_number, f.rooms_number,
+			f.balcony, f.investment_id,
+			fs.id, fs.price, fs.currency, fs.status, fs.created_at
+		FROM flat f
+		LEFT JOIN flat_status fs ON fs.flat_id = f.id
+		WHERE f.investment_id = $1
+		ORDER BY f.id ASC, fs.created_at DESC, fs.id DESC
+	`
+
+	rows, err := i.db.Pool.Query(ctx, query, investmentID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var order []int32
+	byID := make(map[int32]*dto.FlatResponse)
+
+	for rows.Next() {
+		var (
+			flatID          int32
+			customID        string
+			name            string
+			floorArea       int32
+			layout          string
+			floor           int32
+			flatNumber      string
+			buildingNumber  string
+			roomsNumber     int32
+			balcony         bool
+			invID           int32
+			statusID        *int32
+			price           *int32
+			currency        *string
+			status          *string
+			statusCreatedAt *time.Time
+		)
+
+		if err := rows.Scan(
+			&flatID, &customID, &name, &floorArea, &layout,
+			&floor, &flatNumber, &buildingNumber, &roomsNumber,
+			&balcony, &invID,
+			&statusID, &price, &currency, &status, &statusCreatedAt,
+		); err != nil {
+			return nil, err
+		}
+
+		flatItem, exists := byID[flatID]
+		if !exists {
+			flatItem = &dto.FlatResponse{
+				ID:             flatID,
+				CustomID:       customID,
+				Name:           name,
+				FloorArea:      floorArea,
+				Layout:         layout,
+				Floor:          floor,
+				FlatNumber:     flatNumber,
+				BuildingNumber: buildingNumber,
+				RoomsNumber:    roomsNumber,
+				Balcony:        balcony,
+				InvestmentID:   invID,
+				Statuses:       []dto.FlatStatusResponse{},
+			}
+			byID[flatID] = flatItem
+			order = append(order, flatID)
+		}
+
+		if statusID != nil {
+			st := dto.FlatStatusResponse{
+				FlatID: *statusID,
+			}
+			if price != nil {
+				st.Price = *price
+			}
+			if currency != nil {
+				st.Currency = *currency
+			}
+			if status != nil {
+				st.Status = *status
+			}
+			if statusCreatedAt != nil {
+				st.CreatedAt = *statusCreatedAt
+			}
+			flatItem.Statuses = append(flatItem.Statuses, st)
+		}
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	result := make([]dto.FlatResponse, 0, len(order))
+	for _, id := range order {
+		result = append(result, *byID[id])
+	}
+
+	return result, nil
 }

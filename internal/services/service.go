@@ -58,10 +58,10 @@ func (i InvestmentService) GetFlat(ctx context.Context, id int32) (dto.FlatRespo
 
 }
 
-func (i InvestmentService) GetFlatsFromInvestment(ctx context.Context, name string) ([]dto.FlatResponse, error) {
+func (i InvestmentService) GetFlatsFromInvestment(ctx context.Context, investment string) ([]dto.FlatResponse, error) {
 	flats, err := i.investmentRepo.GetFlatsFromInvestment(ctx, investment)
 	if err != nil {
-
+		fmt.Println("error")
 	}
 	return flats, nil
 }

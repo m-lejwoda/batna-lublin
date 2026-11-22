@@ -45,6 +45,7 @@ func main() {
 
 		case "multimel":
 			fmt.Println("Multimel")
+			cmd.ImportMultimelInvestment(ctx, newInvestmentService)
 			scrappers.GetMultimelFlats()
 			return
 

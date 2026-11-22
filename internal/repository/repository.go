@@ -13,7 +13,7 @@ type InvestmentRepository interface {
 	CreateInvestment(ctx context.Context, investment dto.CreateInvestmentRequest) (dto.InvestmentResponse, error)
 	GetFlats(ctx context.Context, id int32) ([]dto.FlatResponse, error)
 	GetFlat(ctx context.Context, flatID int32) (dto.FlatResponse, error)
-	GetAllFlatStatuses(ctx context.Context, investmentId int32) (dto.FlatStatusResponse, error)
+	GetAllFlatStatuses(ctx context.Context, investment int32) ([]dto.FlatResponse, error)
 	CreateFlat(ctx context.Context, createFlat dto.CreateFlatRequest) (dto.FlatResponse, error)
 	GetFlatsFromInvestment(ctx context.Context, investment string) ([]dto.FlatResponse, error)
 }
