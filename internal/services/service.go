@@ -43,7 +43,7 @@ func (i InvestmentService) GetInvestment(ctx context.Context, id int32) (dto.Inv
 func (i InvestmentService) CreateInvestment(ctx context.Context, investment dto.CreateInvestmentRequest) (dto.InvestmentResponse, error) {
 	createdInvestment, err := i.investmentRepo.CreateInvestment(ctx, investment)
 	if err != nil {
-		fmt.Println("List Investment Error")
+		return dto.InvestmentResponse{}, fmt.Errorf("create investment: %w", err)
 	}
 	return createdInvestment, nil
 
@@ -61,7 +61,7 @@ func (i InvestmentService) GetFlat(ctx context.Context, id int32) (dto.FlatRespo
 func (i InvestmentService) GetFlatsFromInvestment(ctx context.Context, investment string) ([]dto.FlatResponse, error) {
 	flats, err := i.investmentRepo.GetFlatsFromInvestment(ctx, investment)
 	if err != nil {
-		fmt.Println("error")
+		fmt.Println("test")
 	}
 	return flats, nil
 }

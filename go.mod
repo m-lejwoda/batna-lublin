@@ -72,3 +72,5 @@ require (
 	modernc.org/memory v1.12.1 // indirect
 	modernc.org/sqlite v1.57.0 // indirect
 )
+
+tool github.com/pressly/goose/v3/cmd/goose

@@ -15,6 +15,7 @@ import (
 func ImportInterbudInvestment(ctx context.Context, NewInvestmentService service.InvestmentService) {
 	fmt.Println("Import Interbud Investment")
 	_, err := NewInvestmentService.GetInvestmentByName(ctx, "interbud")
+	fmt.Println("err", err)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			investment := dto.CreateInvestmentRequest{
@@ -27,8 +28,12 @@ func ImportInterbudInvestment(ctx context.Context, NewInvestmentService service.
 				SurfaceParkingPlace:     true,
 				Garage:                  false,
 			}
-			NewInvestmentService.CreateInvestment(ctx, investment)
-			log.Println("Created Interbud investment")
+			created, err := NewInvestmentService.CreateInvestment(ctx, investment)
+			if err != nil {
+				log.Printf("create investment failed: %v", err)
+				return
+			}
+			log.Printf("Created Interbud investment: %+v", created)
 		}
 	}
 }

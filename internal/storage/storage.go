@@ -47,12 +47,15 @@ func (i InvestmentStorage) GetInvestmentByName(ctx context.Context, name string)
 }
 
 func (i InvestmentStorage) CreateInvestment(ctx context.Context, investment dto.CreateInvestmentRequest) (dto.InvestmentResponse, error) {
-	row := i.db.Pool.QueryRow(ctx, `INSERT INTO (custom_id, name, finish_date, office_location, phone, underground_parking_place, surface_parking_place, garage)
+	row := i.db.Pool.QueryRow(ctx, `INSERT INTO investment (custom_id, name, finish_date, office_location, phone, underground_parking_place, surface_parking_place, garage)
 	Values($1, $2, $3, $4, $5, $6, $7, $8)
 	Returning id, custom_id, name, finish_date, office_location, phone, underground_parking_place, surface_parking_place, garage
 	`, investment.CustomID, investment.Name, investment.FinishDate, investment.OfficeLocation, investment.Phone, investment.UndergroundParkingPlace, investment.SurfaceParkingPlace, investment.Garage)
 	var inv dto.InvestmentResponse
-	row.Scan(&inv.ID, &inv.CustomID, &inv.Name, &inv.FinishDate, &inv.OfficeLocation, &inv.Phone, &inv.UndergroundParkingPlace, &inv.SurfaceParkingPlace, &inv.Garage)
+	err := row.Scan(&inv.ID, &inv.CustomID, &inv.Name, &inv.FinishDate, &inv.OfficeLocation, &inv.Phone, &inv.UndergroundParkingPlace, &inv.SurfaceParkingPlace, &inv.Garage)
+	if err != nil {
+		return dto.InvestmentResponse{}, fmt.Errorf("insert investment: %w", err)
+	}
 	return inv, nil
 }
 

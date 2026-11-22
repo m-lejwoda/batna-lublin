@@ -18,7 +18,6 @@ import (
 func main() {
 	fmt.Println("Start application")
 	DatabaseURL := os.Getenv("DATABASE_URL")
-	fmt.Println("sdasdsa", DatabaseURL)
 	database, err := db.Connect(DatabaseURL)
 
 	if err != nil {
@@ -36,7 +35,7 @@ func main() {
 		case "interbud":
 			fmt.Println("Interbud")
 			cmd.ImportInterbudInvestment(ctx, newInvestmentService)
-			scrappers.GetInterbudFlats()
+			//scrappers.GetInterbudFlats()
 			return
 		case "lalak":
 			fmt.Println("Lalak")
