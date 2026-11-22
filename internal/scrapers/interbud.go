@@ -1,6 +1,7 @@
 package scrappers
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"net/http"
@@ -8,9 +9,19 @@ import (
 	"strings"
 
 	"github.com/PuerkitoBio/goquery"
+	"github.com/m-lejwoda/batna-lublin/internal/dto"
+	"github.com/m-lejwoda/batna-lublin/internal/storage"
 )
 
-func GetInterbudFlats() {
+func ImportInterbudFlats(ctx context.Context, investmentStorage storage.InvestmentStorage) {
+	flats, err := investmentStorage.GetAllFlatStatuses(ctx, 1)
+	if err != nil {
+		log.Fatalf("error")
+	}
+	GetInterbudFlats(flats)
+}
+
+func GetInterbudFlats(flats []dto.FlatResponse) {
 	BASE_URL := "https://interbud.com.pl/inwestycje/zielony-felin/"
 	fmt.Println("Interbud")
 	resp, err := http.Get(BASE_URL)

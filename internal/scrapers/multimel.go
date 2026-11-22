@@ -13,6 +13,10 @@ import (
 	"github.com/PuerkitoBio/goquery"
 )
 
+func ImportMultimelFlats() {
+	GetMultimelFlats()
+}
+
 func GetMultimelFlats() {
 	BASE_URL := "https://multimel-nieruchomosci.pl"
 	resp, err := http.Get("https://multimel-nieruchomosci.pl/mieszkania/dominow-rynek")

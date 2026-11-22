@@ -113,6 +113,7 @@ func (i InvestmentStorage) CreateFlat(ctx context.Context, createFlat dto.Create
 	row.Scan(&flat.ID, &flat.CustomID, &flat.Name, &flat.FloorArea, &flat.Layout, &flat.Floor, &flat.FlatNumber, &flat.BuildingNumber, &flat.RoomsNumber, &flat.Balcony, &flat.InvestmentID)
 	return flat, nil
 }
+
 func (i InvestmentStorage) GetAllFlatStatuses(ctx context.Context, investmentID int32) ([]dto.FlatResponse, error) {
 	query := `
 		SELECT

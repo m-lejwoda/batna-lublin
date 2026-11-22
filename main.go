@@ -31,7 +31,9 @@ func main() {
 	if len(os.Args) > 1 {
 		command := os.Args[1]
 		switch command {
-
+		case "import":
+			fmt.Println("import")
+			scrappers.ImportFlats(ctx, newInvestmentStorage)
 		case "interbud":
 			fmt.Println("Interbud")
 			cmd.ImportInterbudInvestment(ctx, newInvestmentService)
@@ -45,7 +47,7 @@ func main() {
 		case "multimel":
 			fmt.Println("Multimel")
 			cmd.ImportMultimelInvestment(ctx, newInvestmentService)
-			scrappers.GetMultimelFlats()
+			//scrappers.GetMultimelFlats()
 			return
 
 		default:
