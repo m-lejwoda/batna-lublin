@@ -14,7 +14,7 @@ import (
 )
 
 func ImportInterbudFlats(ctx context.Context, investmentStorage storage.InvestmentStorage) {
-	flats, err := investmentStorage.GetAllFlatStatuses(ctx, 1)
+	flats, err := investmentStorage.GetAllFlatStatuses(ctx, "interbud")
 	if err != nil {
 		log.Fatalf("error")
 	}
@@ -33,7 +33,6 @@ func GetInterbudFlats(flats []dto.FlatResponse) {
 	if err != nil {
 		log.Fatalf("Problem with go query")
 	}
-	fmt.Println("Open document")
 	selected := document.Find(".col-lg-6.col-xl-4.local-item.mb-4")
 	selected.Each(func(i int, singleSelected *goquery.Selection) {
 		customID := ""
@@ -48,6 +47,12 @@ func GetInterbudFlats(flats []dto.FlatResponse) {
 		floor := "parter"
 		balcony := "5.0"
 		customID, _ = singleSelected.Attr("id")
+		flat, flatExists := CheckIfFlatExists(customID, flats)
+		if !flatExists {
+			return
+		}
+		fmt.Println("flat", flat.CustomID)
+
 		status, _ = singleSelected.Attr("data-status")
 		area, _ = singleSelected.Attr("data-footage")
 		buildingNumber, _ = singleSelected.Attr("data-building")

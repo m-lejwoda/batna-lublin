@@ -1,6 +1,7 @@
 package scrappers
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"log"
@@ -11,13 +12,19 @@ import (
 	"strings"
 
 	"github.com/PuerkitoBio/goquery"
+	"github.com/m-lejwoda/batna-lublin/internal/dto"
+	"github.com/m-lejwoda/batna-lublin/internal/storage"
 )
 
-func ImportMultimelFlats() {
-	GetMultimelFlats()
+func ImportMultimelFlats(ctx context.Context, investmentStorage storage.InvestmentStorage) {
+	flats, err := investmentStorage.GetAllFlatStatuses(ctx, "multimel")
+	if err != nil {
+		log.Fatalf("error")
+	}
+	GetMultimelFlats(ctx, investmentStorage, flats)
 }
 
-func GetMultimelFlats() {
+func GetMultimelFlats(ctx context.Context, investmentStorage storage.InvestmentStorage, flats []dto.FlatResponse) {
 	BASE_URL := "https://multimel-nieruchomosci.pl"
 	resp, err := http.Get("https://multimel-nieruchomosci.pl/mieszkania/dominow-rynek")
 	if err != nil {
@@ -51,15 +58,11 @@ func GetMultimelFlats() {
 		status = strings.TrimSpace(singleSelected.Find(".mm-status").Text())
 		fmt.Println("status", status)
 		href, exists := singleSelected.Find(".mm-media").First().Attr("href")
-		fmt.Println("href", href)
 		if !exists {
 			log.Fatalf("Href not exists")
 		}
 		elementURL := strings.Split(href, "/")
 		customID = elementURL[len(elementURL)-1]
-		//if !exists {
-		//	log.Fatalf("No href")
-		//}
 		fmt.Println(BASE_URL + href)
 		flatPageResp, err := http.Get(BASE_URL + href)
 		if err != nil {

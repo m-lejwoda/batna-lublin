@@ -114,7 +114,7 @@ func (i InvestmentStorage) CreateFlat(ctx context.Context, createFlat dto.Create
 	return flat, nil
 }
 
-func (i InvestmentStorage) GetAllFlatStatuses(ctx context.Context, investmentID int32) ([]dto.FlatResponse, error) {
+func (i InvestmentStorage) GetAllFlatStatuses(ctx context.Context, investment string) ([]dto.FlatResponse, error) {
 	query := `
 		SELECT
 			f.id, f.custom_id, f.name, f.floor_area, f.layout,
@@ -122,12 +122,13 @@ func (i InvestmentStorage) GetAllFlatStatuses(ctx context.Context, investmentID 
 			f.balcony, f.investment_id,
 			fs.id, fs.price, fs.currency, fs.status, fs.created_at
 		FROM flat f
+		JOIN investment i ON i.id = f.investment_id
 		LEFT JOIN flat_status fs ON fs.flat_id = f.id
-		WHERE f.investment_id = $1
+		WHERE i.name = $1
 		ORDER BY f.id ASC, fs.created_at DESC, fs.id DESC
 	`
 
-	rows, err := i.db.Pool.Query(ctx, query, investmentID)
+	rows, err := i.db.Pool.Query(ctx, query, investment)
 	if err != nil {
 		return nil, err
 	}
